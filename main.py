@@ -333,6 +333,13 @@ class Operator(MLOperator):
                     return [result]
         return []
 
+    def correct(self, data, selector, device_id, timestamp, correction):
+        # Ignored. The state of a device is derived from the order and the arrival times of its messages (the
+        # gaps, the statistics of values, the run being tracked, the curve lockout), a corrected value is not a
+        # new arrival, and a report that was sent for the old value cannot be taken back. Nothing is sent.
+        logger.info(f"ignoring correction of {device_id} at {timestamp.isoformat()}, source: {correction.source}")
+        return None
+
     @staticmethod
     def _arrive(device: Device, profile: typing.Optional[DeviceProfile], at: datetime.datetime,
                 now: datetime.datetime):
