@@ -57,10 +57,13 @@ def _read_history(datasets, topic_meta, notes: typing.List[str]):
             failed = True
             notes.append(f"history of topic {i} not readable: {type(ex).__name__}: {ex}")
             continue
+        read = len(frame)
         frame = _prepare(frame)
         if frame is None:
             notes.append(f"history of topic {i} has no time or value column")
             continue
+        if len(frame) < read:
+            notes.append(f"history of topic {i}: {read - len(frame)} of {read} rows left out, no time or no numeric value")
         if frame.empty:
             continue
         meta = topic_meta[i] if i < len(topic_meta) else {}

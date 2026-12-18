@@ -100,6 +100,16 @@ class Reading(unittest.TestCase):
         # One gap is bridged by the rows without a value
         self.assertAlmostEqual(p.gaps.mean_min, (1440 - 4) / (1440 - 3 - 1) * 1.0, delta=0.01)
 
+    def test_rows_left_out_are_counted_in_the_notes(self):
+        frame = to_frame(day_curve(1, step_s=60))
+        frame.loc[5, "value"] = None
+        frame.loc[6, "value"] = np.inf
+        frame.loc[7, "time"] = None
+        _, notes, _ = fit([FakeDataset(frame)])
+        self.assertIn("history of topic 0: 3 of 1440 rows left out, no time or no numeric value", notes)
+        _, notes, _ = fit([FakeDataset(to_frame(day_curve(1, step_s=60)))])
+        self.assertFalse(any("left out" in n for n in notes))
+
     def test_naive_and_aware_agree(self):
         series = day_curve(1, step_s=60)
         naive = fit([FakeDataset(to_frame(series))])[0].profile("d1")
